@@ -70,6 +70,18 @@ def get_files(directory):
     return result
 
 
+def get_dir_size(directory):
+    return sum(f.stat().st_size for f in Path(directory).rglob("*") if f.is_file())
+
+
+def format_size(size_bytes):
+    for unit in ("B", "KiB", "MiB", "GiB"):
+        if size_bytes < 1024:
+            return f"{size_bytes:.1f}{unit}"
+        size_bytes /= 1024
+    return f"{size_bytes:.1f}TiB"
+
+
 def generate_str_percentage(value, max_value):
     if value <= max_value:
         return ""
@@ -312,3 +324,9 @@ if __name__ == "__main__":
         # Wait for everything before the pools are torn down
         for a in asyncs:
             a.wait()
+
+    # Summarize sizes
+    src_size = get_dir_size(args.directory)
+    dst_size = get_dir_size(args.output)
+    print()
+    print(f"Total size: {format_size(src_size)} -> {format_size(dst_size)}")
