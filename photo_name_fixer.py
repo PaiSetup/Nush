@@ -326,6 +326,7 @@ def copy_files(rename_map, dst_dir):
     print("Performing a copy operation")
     dst_dir.mkdir(parents=True)
     for src, dst in rename_map:
+        Path(dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
 
 
