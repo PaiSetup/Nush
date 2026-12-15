@@ -169,7 +169,7 @@ class NameFixer:
             f"({match_year})({match_month})({match_day})"
             f"_"
             f"({match_hour})({match_minute})({match_second})({match_millisecond})?"
-            f"($|(\\.MP)|(\\.NIGHT)|(~[0-9]+))"
+            f"($|(\\.MP)|(\\.NIGHT)|(\\.PANO)|(~[0-9]+))"
         )
         result = re.search(pattern, path.stem)
         if result is None:
@@ -184,6 +184,8 @@ class NameFixer:
             minute=int(result[4]),
             second=int(result[5]),
         )
+        # Pixel names are in UTC, convert to Polish time, respecting DST for each photo
+        date = date.replace(tzinfo=datetime.timezone.utc).astimezone(zoneinfo.ZoneInfo("Europe/Warsaw")).replace(tzinfo=None)
         date += datetime.timedelta(hours=self.time_shift_pxl_hours)
         return date
 
@@ -347,7 +349,7 @@ if __name__ == "__main__":
     arg_parser.add_argument("-m", "--allowmetadata", action="store_true", help="Allow looking at file metadata to find out the date. Not recommended. Requires --timezone.")
     arg_parser.add_argument("-t", "--timezone", type=str, help="Timezone used for extracting date from metadata.")
     arg_parser.add_argument("-s", "--timeshift", type=int, default=0, help="Hour shift applied to all extracted dates.")
-    arg_parser.add_argument("-p", "--timeshift_pxl", type=int, default=0, help="Hour shift applied to dates extracted from google pixel which always names as GMT+0.")
+    arg_parser.add_argument("-p", "--timeshift_pxl", type=int, default=0, help="Hour shift applied to dates extracted from google pixel, on top of conversion from GMT+0 to Europe/Warsaw time.")
     args = arg_parser.parse_args()
     # fmt: on
 
