@@ -55,7 +55,7 @@ def run_command(command, *, stdin=subprocess.PIPE):
 
 class NameFixer:
     def __init__(self, allow_metadata, timezone, time_shift_hours, time_shift_pxl_hours):
-        self._prefixes = r"IMG|IMG-|IMG_|VID_|VID|VideoCapture_"
+        self._prefixes = r"IMG|IMG-|IMG_|VID_|VID-|VID|VideoCapture_"
         self._suffixes = r"_HDR|-WA[0-9]+|_TIMEBURST[0-9]+|_[0-9]+|~[0-9]+| ?\([0-9]+\)"
         self.time_shift_hours = time_shift_hours
         self.time_shift_pxl_hours = time_shift_pxl_hours
@@ -169,7 +169,7 @@ class NameFixer:
             f"({match_year})({match_month})({match_day})"
             f"_"
             f"({match_hour})({match_minute})({match_second})({match_millisecond})?"
-            f"($|(\\.MP)|(~[0-9]+))"
+            f"($|(\\.MP)|(\\.NIGHT)|(~[0-9]+))"
         )
         result = re.search(pattern, path.stem)
         if result is None:
